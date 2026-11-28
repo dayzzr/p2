@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P2 - Projeto de Sistemas de Informação - Bros Flipper</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e5e7eb;
+      color: #111827;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Barra de ferramentas simples e discreta */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #ffffff;
+      border-bottom: 1px solid #d1d5db;
+      padding: 10px 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .toolbar-inner {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toolbar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary {
+      background: #1e3a5f;
+      border-color: #1e3a5f;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #162c47;
+    }
+
+    .btn-secondary {
+      background: #2b6cb0;
+      border-color: #2b6cb0;
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background: #205288;
+    }
+
+    .btn-excel {
+      background: #1d6f42;
+      border-color: #1d6f42;
+      color: #ffffff;
+    }
+
+    .btn-excel:hover {
+      background: #155331;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .status-msg {
+      max-width: 840px;
+      margin: 6px auto 0 auto;
+      font-size: 12px;
+      color: #1e3a5f;
+      display: none;
+    }
+
+    /* Folha do Documento Acadêmico */
+    .paper-wrapper {
+      padding: 18px 10px 40px 10px;
+    }
+
+    .paper {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 36px 42px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    @media (max-width: 640px) {
+      .paper {
+        padding: 20px 16px;
+      }
+    }
+
+    /* Cabeçalho Acadêmico */
+    .doc-header {
+      text-align: center;
+      border-bottom: 2px solid #1e3a5f;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    .doc-institution {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .doc-course {
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 14px;
+    }
+
+    .doc-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 6px 0;
+    }
+
+    .doc-subtitle {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e3a5f;
+      margin: 0 0 14px 0;
+    }
+
+    .doc-meta {
+      font-size: 12.5px;
+      color: #374151;
+      margin: 0;
+    }
+
+    /* Títulos e Parágrafos */
+    h2 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #1e3a5f;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin: 28px 0 12px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1f2937;
+      margin: 18px 0 8px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 10px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 0 0 12px 0;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 5px;
+      text-align: justify;
+    }
+
+    /* Tabelas Acadêmicas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0 16px 0;
+    }
+
+    table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.45;
+      min-width: 540px;
+    }
+
+    table.academic-table th {
+      background-color: #1e3a5f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid #1e3a5f;
+    }
+
+    table.academic-table td {
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    table.academic-table tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    /* Figuras e Diagramas */
+    .figure-block {
+      margin: 16px 0 20px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .figure-frame {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 8px;
+    }
+
+    .figure-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .figure-caption {
+      font-size: 11.5px;
+      color: #4b5563;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* Foto da Fachada (exibida quando anexada) */
+    #facade-section {
+      display: none;
+    }
+
+    #facade-img {
+      display: block;
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+    }
+
+    .callout-box {
+      border-left: 3px solid #1e3a5f;
+      background: #f8fafc;
+      padding: 10px 14px;
+      margin: 12px 0 16px 0;
+      font-size: 13px;
+    }
+
+    .doc-footer {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid #d1d5db;
+      font-size: 11.5px;
+      color: #6b7280;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .avoid-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .paper-wrapper {
+        padding: 0;
+      }
+      .paper {
+        max-width: none;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR DE EXPORTAÇÃO -->
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="toolbar-title">P2 — Projeto de Sistemas de Informação (Bros Flipper)</div>
+      <div class="toolbar-actions">
+        <label class="btn" title="Anexar a foto da fachada da P1 dentro da Introdução">
+          Anexar Foto da Fachada
+          <input type="file" accept="image/*" style="display:none" onchange="handleFacadeUpload(event)" />
+        </label>
+        <button id="btn-pdf" class="btn btn-primary" onclick="downloadPDF()">Baixar PDF</button>
+        <button id="btn-doc" class="btn btn-secondary" onclick="downloadWord()">Baixar Word (.doc)</button>
+        <button id="btn-xls" class="btn btn-excel" onclick="downloadExcelSE()">Baixar Planilha SE (.xls)</button>
+      </div>
+    </div>
+    <div id="status-msg" class="status-msg"></div>
+  </div>
+
+  <!-- DOCUMENTO ACADÊMICO -->
+  <div class="paper-wrapper">
+    <article id="document-content" class="paper">
+
+      <!-- CABEÇALHO -->
+      <header class="doc-header">
+        <div class="doc-institution">FATEC Jundiaí — Faculdade de Tecnologia</div>
+        <div class="doc-course">Disciplina: Fundamentos de Tecnologia da Informação</div>
+        <h1 class="doc-title">Projeto de Sistemas de Informação (P2)</h1>
+        <div class="doc-subtitle">Estudo de Caso: Bros Flipper</div>
+        <p class="doc-meta">
+          <strong>Alunos:</strong> Renato Dias Ramalho e Nicolas Lopes Alcantara<br />
+          Jundiaí — SP
+        </p>
+      </header>
+
+      <!-- =============================================================== -->
+      <!-- 1. INTRODUÇÃO                                                   -->
+      <!-- =============================================================== -->
+      <section>
+        <h2>1. Introdução — Conhecendo a empresa</h2>
+
+        <ul>
+          <li><strong>Ramo de atividade:</strong> Setor Terciário (Prestação de Serviços e Comércio), atuando nos ramos de Entretenimento, Tecnologia e Alimentação (Food Service).</li>
+          <li><strong>Objetivos:</strong> Atingir um faturamento mensal de R$ 90.000,00 até o sexto mês, conquistar 1.000 clientes cadastrados no sistema de Inteligência Artificial no primeiro trimestre e manter uma avaliação de 4,9 no Google e no TripAdvisor.</li>
+          <li><strong>Missão:</strong> Proporcionar experiências memoráveis de diversão, unindo a nostalgia dos jogos clássicos às fronteiras da tecnologia moderna (como Realidade Virtual e Inteligência Artificial) e a uma gastronomia de excelência, criando um ambiente acolhedor e inovador.</li>
+          <li><strong>Quem atende (clientes):</strong> Jovens e adultos (18 a 45 anos) entusiastas de tecnologia, retro gamers e fãs de cultura pop, além de estudantes universitários e famílias.</li>
+          <li><strong>Filiais:</strong> A empresa conta atualmente apenas com sua unidade matriz, localizada em Jundiaí (SP).</li>
+          <li><strong>Concorrentes:</strong> Parques de diversões indoor com realidade virtual localizados em shoppings, cinemas 3D, luderias e fliperamas tradicionais.</li>
+          <li><strong>Outras informações:</strong> O modelo de negócios propõe um "choque geracional", operando equipamentos clássicos de tubo (CRT) e pinballs, estações modernas de Realidade Virtual (VR), um Laboratório Maker de impressão 3D e uma lanchonete estilo smash burger (Grill Zone).</li>
+        </ul>
+
+        <!-- Foto real da fachada caso o aluno anexe -->
+        <div id="facade-section" class="figure-block">
+          <div class="figure-frame">
+            <img id="facade-img" src="" alt="Fachada da unidade matriz Bros Flipper" />
+          </div>
+          <div class="figure-caption">Fachada da unidade matriz da Bros Flipper, em Jundiaí (SP).</div>
+        </div>
+
+        <h3>1.1. Organograma da empresa</h3>
+        <p>A estrutura organizacional da Bros Flipper está dividida em quatro diretorias principais e três coordenações operacionais:</p>
+        <ul>
+          <li><strong>Diretoria de TI e Inovação (VR, IA e 3D):</strong> Renato Dias Ramalho — com subordinação da <em>Coordenação do Laboratório Maker</em> (Rafael Costa) e da <em>Coordenação de Manutenção e Restauração</em> (Thiago Oliveira).</li>
+          <li><strong>Diretoria Administrativa e Financeira:</strong> Mariana Silva — com subordinação da <em>Coordenação de Experiência do Cliente (CX) e RH</em> (Bruno Martins).</li>
+          <li><strong>Diretoria de Marketing e Eventos:</strong> Nicolas Lopes Alcantara.</li>
+          <li><strong>Diretoria de Alimentos e Bebidas (Grill Zone):</strong> Carlos Eduardo Mendes.</li>
+        </ul>
+
+        <!-- FIGURA 1: ORGANOGRAMA EM SVG LIMPO -->
+        <div class="figure-block">
+          <div class="figure-frame">
+            <svg viewBox="0 0 820 295" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+              <rect width="820" height="295" fill="#ffffff" />
+
+              <!-- Topo -->
+              <rect x="285" y="14" width="250" height="50" rx="4" fill="#1e3a5f" />
+              <text x="410" y="36" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">BROS FLIPPER</text>
+              <text x="410" y="53" text-anchor="middle" fill="#dbeafe" font-size="11">Diretoria Geral</text>
+
+              <!-- Linhas conectoras nível 1 -> nível 2 -->
+              <line x1="410" y1="64" x2="410" y2="86" stroke="#475569" stroke-width="1.6" />
+              <line x1="115" y1="86" x2="705" y2="86" stroke="#475569" stroke-width="1.6" />
+              <line x1="115" y1="86" x2="115" y2="104" stroke="#475569" stroke-width="1.6" />
+              <line x1="312" y1="86" x2="312" y2="104" stroke="#475569" stroke-width="1.6" />
+              <line x1="508" y1="86" x2="508" y2="104" stroke="#475569" stroke-width="1.6" />
+              <line x1="705" y1="86" x2="705" y2="104" stroke="#475569" stroke-width="1.6" />
+
+              <!-- Diretoria 1 -->
+              <rect x="25" y="104" width="180" height="68" rx="4" fill="#f1f5f9" stroke="#1e3a5f" stroke-width="1.5" />
+              <text x="115" y="124" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">Diretoria de TI e Inovação</text>
+              <text x="115" y="139" text-anchor="middle" fill="#475569" font-size="10">(VR, IA e 3D)</text>
+              <text x="115" y="159" text-anchor="middle" fill="#111827" font-size="11" font-weight="700">Renato Dias Ramalho</text>
+
+              <!-- Diretoria 2 -->
+              <rect x="222" y="104" width="180" height="68" rx="4" fill="#f1f5f9" stroke="#1e3a5f" stroke-width="1.5" />
+              <text x="312" y="124" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">Diretoria Adm. e Financeira</text>
+              <text x="312" y="139" text-anchor="middle" fill="#475569" font-size="10">(Finanças, Adm. e RH)</text>
+              <text x="312" y="159" text-anchor="middle" fill="#111827" font-size="11" font-weight="700">Mariana Silva</text>
+
+              <!-- Diretoria 3 -->
+              <rect x="418" y="104" width="180" height="68" rx="4" fill="#f1f5f9" stroke="#1e3a5f" stroke-width="1.5" />
+              <text x="508" y="124" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">Diretoria de Mkt e Eventos</text>
+              <text x="508" y="139" text-anchor="middle" fill="#475569" font-size="10">(Comercial e Torneios)</text>
+              <text x="508" y="159" text-anchor="middle" fill="#111827" font-size="11" font-weight="700">Nicolas Lopes Alcantara</text>
+
+              <!-- Diretoria 4 -->
+              <rect x="615" y="104" width="180" height="68" rx="4" fill="#f1f5f9" stroke="#1e3a5f" stroke-width="1.5" />
+              <text x="705" y="124" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">Diretoria de A&amp;B</text>
+              <text x="705" y="139" text-anchor="middle" fill="#475569" font-size="10">(Grill Zone)</text>
+              <text x="705" y="159" text-anchor="middle" fill="#111827" font-size="11" font-weight="700">Carlos Eduardo Mendes</text>
+
+              <!-- Linhas conectoras nível 2 -> nível 3 -->
+              <!-- TI -> 2 coordenações -->
+              <line x1="115" y1="172" x2="115" y2="196" stroke="#475569" stroke-width="1.4" />
+              <line x1="115" y1="196" x2="312" y2="196" stroke="#475569" stroke-width="1.4" />
+              <line x1="115" y1="196" x2="115" y2="212" stroke="#475569" stroke-width="1.4" />
+              <line x1="312" y1="196" x2="312" y2="212" stroke="#475569" stroke-width="1.4" />
+
+              <!-- Adm -> CX e RH -->
+              <line x1="370" y1="172" x2="370" y2="190" stroke="#475569" stroke-width="1.4" />
+              <line x1="370" y1="190" x2="508" y2="190" stroke="#475569" stroke-width="1.4" />
+              <line x1="508" y1="190" x2="508" y2="212" stroke="#475569" stroke-width="1.4" />
+
+              <!-- Coordenação 1 -->
+              <rect x="25" y="212" width="180" height="64" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.3" />
+              <text x="115" y="232" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Coordenação do</text>
+              <text x="115" y="246" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Laboratório Maker</text>
+              <text x="115" y="264" text-anchor="middle" fill="#111827" font-size="10.5">Rafael Costa</text>
+
+              <!-- Coordenação 2 -->
+              <rect x="222" y="212" width="180" height="64" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.3" />
+              <text x="312" y="232" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Coord. de Manutenção</text>
+              <text x="312" y="246" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">e Restauração</text>
+              <text x="312" y="264" text-anchor="middle" fill="#111827" font-size="10.5">Thiago Oliveira</text>
+
+              <!-- Coordenação 3 -->
+              <rect x="418" y="212" width="180" height="64" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.3" />
+              <text x="508" y="232" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Coord. de Experiência</text>
+              <text x="508" y="246" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">do Cliente (CX) e RH</text>
+              <text x="508" y="264" text-anchor="middle" fill="#111827" font-size="10.5">Bruno Martins</text>
+            </svg>
+          </div>
+          <div class="figure-caption">Figura 1 — Organograma organizacional da Bros Flipper.</div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 2. SISTEMAS SPT (CORRIGIDO POR DEPARTAMENTO)                    -->
+      <!-- =============================================================== -->
+      <section class="page-break">
+        <h2>2. Sistemas SPT (Sistemas de Processamento de Transações)</h2>
+        <p>
+          Os Sistemas de Processamento de Transações (SPT) atendem ao nível operacional da organização, sendo responsáveis por registrar e processar as transações diárias e rotineiras necessárias para manter a empresa em funcionamento.
+        </p>
+
+        <h3>2.1. Sistemas SPT por departamento</h3>
+        <p>A tabela abaixo apresenta os SPTs da Bros Flipper distribuídos conforme as quatro áreas funcionais clássicas e sua correspondência com os departamentos do organograma da empresa:</p>
+
+        <div class="table-wrap avoid-break">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">Departamento</th>
+                <th style="width: 34%;">Sistemas SPT utilizados</th>
+                <th style="width: 42%;">Principais transações processadas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Vendas e Marketing</strong><br />(Dir. de Marketing e Eventos / Frente de Loja)</td>
+                <td>
+                  • Sistema de Frente de Caixa (PDV) e Emissão de Créditos/Fichas<br />
+                  • Sistema de Reservas de Estações VR e Inscrição em Torneios<br />
+                  • Sistema de Comanda Eletrônica (Grill Zone)
+                </td>
+                <td>Registro de vendas no balcão, recarga de cartões RFID (VR e fliperamas), venda de fichas, agendamento de horários nas estações VR e lançamento de pedidos de lanches e bebidas.</td>
+              </tr>
+              <tr>
+                <td><strong>Produção e Operações</strong><br />(Dir. de TI/Inovação, Lab Maker, Manutenção e Dir. A&amp;B)</td>
+                <td>
+                  • Sistema de Controle de Estoque e Insumos<br />
+                  • Sistema de Ordens de Serviço (OS) de Manutenção<br />
+                  • Sistema de Gestão de Cozinha (KDS)<br />
+                  • Sistema de Controle de Fila de Impressão 3D
+                </td>
+                <td>Baixa automática de ingredientes (carnes, pães, bebidas) e filamentos 3D; registro de entrada de mercadorias; abertura e fechamento de OS de reparo de fliperamas e headsets VR; controle da ordem de preparo na cozinha e nas impressoras 3D.</td>
+              </tr>
+              <tr>
+                <td><strong>Finanças e Contabilidade</strong><br />(Dir. Administrativa e Financeira)</td>
+                <td>
+                  • Sistema de Contas a Pagar e Contas a Receber<br />
+                  • Sistema de Fluxo de Caixa Diário e Conciliação<br />
+                  • Sistema Fiscal e Contábil (Emissão de NFC-e / NF-e e Razão)
+                </td>
+                <td>Registro de boletos e faturas de fornecedores, conciliação de vendas via PIX e cartões, emissão de cupons e notas fiscais eletrônicas e lançamentos contábeis diários.</td>
+              </tr>
+              <tr>
+                <td><strong>Recursos Humanos</strong><br />(Coordenação de CX e RH)</td>
+                <td>
+                  • Sistema de Ponto Eletrônico e Escalas<br />
+                  • Sistema de Folha de Pagamento<br />
+                  • Sistema de Cadastro e Registro de Funcionários
+                </td>
+                <td>Registro diário de entradas, intervalos e saídas; cálculo mensal de salários, adicional noturno, horas extras e encargos; controle de férias e registros admissionais.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2.2. Detalhamento de um SPT (baseado no modelo da Folha de Pagamento)</h3>
+        <p>
+          Tomando como referência o funcionamento do sistema de Folha de Pagamento apresentado em aula, descreve-se a estrutura do principal SPT da empresa: o <strong>SPT de Frente de Caixa (PDV), Comandas e Emissão de Créditos</strong>.
+        </p>
+        <ul>
+          <li><strong>Entradas (dados da transação):</strong> identificação do cliente (CPF ou leitura do cartão RFID), itens consumidos na Grill Zone, tempo adquirido para VR, quantidade de fichas para fliperamas, forma de pagamento e identificação do operador de caixa.</li>
+          <li><strong>Processamento:</strong> cálculo do valor total, descontos e tributos; validação do pagamento junto à operadora de cartão ou PIX; baixa automática dos insumos da Grill Zone no estoque; adição de créditos no cartão RFID e envio do pedido à tela da cozinha (KDS).</li>
+          <li><strong>Armazenamento (Arquivo Mestre / Banco de Dados):</strong> atualização permanente nos arquivos mestres de Vendas, Estoque, Caixa Financeiro e Saldo de Cartões RFID.</li>
+          <li><strong>Saídas e integração:</strong> emissão do cupom fiscal eletrônico (NFC-e), liberação dos créditos no cartão do cliente, comprovante de fechamento de turno e envio dos dados acumulados para alimentar os Sistemas SIG.</li>
+        </ul>
+
+        <!-- FIGURA 2: FLUXO SPT -->
+        <div class="figure-block">
+          <div class="figure-frame">
+            <svg viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f" />
+                </marker>
+              </defs>
+              <rect width="820" height="250" fill="#ffffff" />
+
+              <!-- Bloco 1: Entradas -->
+              <rect x="18" y="24" width="215" height="196" rx="4" fill="#f8fafc" stroke="#1e3a5f" stroke-width="1.5" />
+              <rect x="18" y="24" width="215" height="30" rx="3" fill="#1e3a5f" />
+              <text x="125" y="43" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">1. ENTRADAS (TRANSAÇÕES)</text>
+              <text x="32" y="76" fill="#111827" font-size="11">• CPF / Cartão RFID do cliente</text>
+              <text x="32" y="102" fill="#111827" font-size="11">• Pedidos da Grill Zone</text>
+              <text x="32" y="128" fill="#111827" font-size="11">• Créditos VR e fichas arcade</text>
+              <text x="32" y="154" fill="#111827" font-size="11">• Peças / oficinas Lab Maker</text>
+              <text x="32" y="180" fill="#111827" font-size="11">• Pagamento (PIX, cartão, din.)</text>
+
+              <!-- Seta 1 -> 2 -->
+              <line x1="233" y1="88" x2="282" y2="88" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)" />
+
+              <!-- Bloco 2: Processamento -->
+              <rect x="286" y="24" width="248" height="114" rx="4" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8" />
+              <rect x="286" y="24" width="248" height="30" rx="3" fill="#1e3a5f" />
+              <text x="410" y="43" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">2. PROCESSAMENTO (SPT PDV)</text>
+              <text x="300" y="72" fill="#111827" font-size="10.8">• Calcula subtotais, descontos e tributos</text>
+              <text x="300" y="91" fill="#111827" font-size="10.8">• Valida pagamento no gateway / PIX</text>
+              <text x="300" y="110" fill="#111827" font-size="10.8">• Efetua baixa de insumos no estoque</text>
+              <text x="300" y="129" fill="#111827" font-size="10.8">• Credita saldo no cartão RFID</text>
+
+              <!-- Seta dupla 2 <-> 3 -->
+              <line x1="410" y1="138" x2="410" y2="168" stroke="#1e3a5f" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+
+              <!-- Bloco 3: Arquivo Mestre -->
+              <rect x="286" y="172" width="248" height="58" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.5" />
+              <text x="410" y="194" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">3. ARQUIVO MESTRE (BANCO DE DADOS)</text>
+              <text x="410" y="213" text-anchor="middle" fill="#334155" font-size="10.5">Vendas • Estoque • Caixa • Saldo RFID</text>
+
+              <!-- Seta 2 -> 4 -->
+              <line x1="534" y1="88" x2="583" y2="88" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arrow)" />
+
+              <!-- Bloco 4: Saídas -->
+              <rect x="587" y="24" width="215" height="196" rx="4" fill="#f8fafc" stroke="#1e3a5f" stroke-width="1.5" />
+              <rect x="587" y="24" width="215" height="30" rx="3" fill="#1e3a5f" />
+              <text x="694" y="43" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">4. SAÍDAS E INTEGRAÇÃO</text>
+              <text x="601" y="76" fill="#111827" font-size="11">• Cupom Fiscal (NFC-e)</text>
+              <text x="601" y="102" fill="#111827" font-size="11">• Créditos liberados no RFID</text>
+              <text x="601" y="128" fill="#111827" font-size="11">• Pedido na tela KDS (cozinha)</text>
+              <text x="601" y="154" fill="#111827" font-size="11">• Mapa de fechamento de caixa</text>
+              <rect x="599" y="172" width="191" height="34" rx="3" fill="#e2e8f0" stroke="#64748b" />
+              <text x="694" y="187" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700">Dados consolidados enviados</text>
+              <text x="694" y="200" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700">aos Sistemas SIG</text>
+            </svg>
+          </div>
+          <div class="figure-caption">Figura 2 — Fluxo operacional do SPT de Frente de Caixa (PDV) e Emissão de Créditos.</div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 3. SISTEMAS SIG (CORRIGIDO POR DEPARTAMENTO)                    -->
+      <!-- =============================================================== -->
+      <section>
+        <h2>3. Sistemas SIG (Sistemas de Informação Gerencial)</h2>
+        <p>
+          Os Sistemas de Informação Gerencial (SIG) atendem ao nível gerencial (tático), transformando os dados operacionais gerados pelos SPTs em relatórios periódicos, de exceção e sob demanda. Eles permitem aos diretores e coordenadores monitorar o desempenho da Bros Flipper e controlar o cumprimento das metas.
+        </p>
+
+        <h3>3.1. Sistemas SIG por departamento</h3>
+        <div class="table-wrap avoid-break">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th style="width: 23%;">Departamento</th>
+                <th style="width: 31%;">Sistemas SIG utilizados</th>
+                <th style="width: 46%;">Origem dos dados (SPT) e relatórios gerados</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Vendas e Marketing</strong><br />(Dir. de Marketing e Eventos)</td>
+                <td>
+                  • SIG de Desempenho e Metas<br />
+                  • SIG de Análise de Eventos e Campanhas
+                </td>
+                <td>Sintetiza os dados do SPT de PDV e Reservas para gerar relatórios semanais e mensais de acompanhamento da meta de faturamento de R$ 90.000,00, ticket médio por perfil de cliente, receita por área (VR, arcades, Grill Zone e Lab Maker) e retorno de campeonatos.</td>
+              </tr>
+              <tr>
+                <td><strong>Produção e Operações</strong><br />(Dir. de TI/Inovação, Lab Maker, Manutenção e Dir. A&amp;B)</td>
+                <td>
+                  • SIG de Manutenção de Ativos<br />
+                  • SIG de Giro de Estoque e Custos de A&amp;B / Maker
+                </td>
+                <td>Consolida os dados do SPT de Ordens de Serviço em relatórios semanais de paradas, falhas por máquina (tubo CRT, pinballs, headsets VR e impressoras 3D) e programação preventiva. Na área de estoque, gera relatórios de curva ABC, alertas de estoque mínimo e controle de desperdício na cozinha.</td>
+              </tr>
+              <tr>
+                <td><strong>Finanças e Contabilidade</strong><br />(Dir. Administrativa e Financeira)</td>
+                <td>
+                  • SIG de Controle Orçamentário e DRE Gerencial<br />
+                  • SIG de Fluxo de Caixa e Margem por Setor
+                </td>
+                <td>Reúne os registros do SPT Contábil e Financeiro em Demonstrativos de Resultados (DRE) mensais, comparativos entre orçamento previsto e realizado, análise de custos fixos e variáveis e previsão de caixa para compromissos com fornecedores.</td>
+              </tr>
+              <tr>
+                <td><strong>Recursos Humanos</strong><br />(Coordenação de CX e RH)</td>
+                <td>
+                  • SIG de Gestão de Escalas, Horas Extras e Absenteísmo<br />
+                  • SIG de Desempenho e Treinamento
+                </td>
+                <td>Agrupa os dados do SPT de Ponto Eletrônico e Folha em relatórios mensais de custo de pessoal sobre o faturamento, horas extras em dias de maior movimento (finais de semana), absenteísmo, rotatividade e controle de treinamentos internos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 4. SISTEMAS SAD                                                 -->
+      <!-- =============================================================== -->
+      <section class="avoid-break">
+        <h2>4. Sistemas SAD (Sistemas de Apoio à Decisão)</h2>
+        <p>
+          O SAD escolhido para a Bros Flipper é um <strong>Sistema de Avaliação e Simulação de Novos Investimentos Tecnológicos</strong>. Como os equipamentos de Realidade Virtual e de manufatura aditiva têm custo elevado e rápida obsolescência, os gestores não podem decidir novas aquisições apenas por intuição ou por relatórios rotineiros de SIG.
+        </p>
+        <p>
+          Esse SAD apoia decisões semiestruturadas e não rotineiras, integrando variáveis internas extraídas dos SPTs e SIGs (faturamento individual por máquina existente, horários de pico, custos de manutenção e perfil demográfico dos clientes) com dados externos (lançamentos de jogos no mercado global, custos de importação, taxas de financiamento e popularidade de títulos).
+        </p>
+        <p>
+          A partir do cruzamento dessas variáveis, os sócios conseguem rodar simulações do tipo "E se?" (<em>what-if</em>), como por exemplo: <em>"Qual será o tempo de retorno do investimento (Payback) caso utilizemos financiamento bancário para adquirir três novos simuladores VR e organizar um campeonato regional?"</em>. O sistema calcula projeções de receitas, despesas, ponto de equilíbrio e sensibilidade de demanda, fundamentando a decisão de investimento.
+        </p>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 5. SISTEMAS SIE                                                 -->
+      <!-- =============================================================== -->
+      <section class="avoid-break">
+        <h2>5. Sistemas SIE (Sistemas de Informação Executiva)</h2>
+        <p>
+          No nível estratégico, a diretoria da Bros Flipper utiliza dois Sistemas de Informação Executiva (SIE), apresentados em painéis consolidados com indicadores-chave de desempenho e possibilidade de detalhamento:
+        </p>
+        <ul>
+          <li>
+            <strong>SIE de Monitoramento de Experiência do Cliente (CX):</strong> painel que compila, em tempo real, a nota geral de satisfação da empresa no Google e no TripAdvisor, o Net Promoter Score (NPS), a taxa de retorno dos clientes e o total de cadastros no sistema de recomendação por IA.<br />
+            <em>Justificativa de uso pelos executivos:</em> permite à diretoria acompanhar diretamente a meta estratégica de avaliação 4,9 e a meta de 1.000 cadastros no primeiro trimestre, identificando rapidamente sinais de insatisfação (como demora na Grill Zone ou falhas recorrentes em equipamentos) para ajustar políticas de atendimento.
+          </li>
+          <li>
+            <strong>SIE de Inteligência e Crescimento de Mercado:</strong> painel de visão macro que compara os resultados consolidados de faturamento e rentabilidade da Bros Flipper com tendências econômicas, crescimento do mercado de entretenimento geek e movimentações de concorrentes na região.<br />
+            <em>Justificativa de uso pelos executivos:</em> auxilia os diretores no planejamento de longo prazo, apoiando decisões como captação de linhas de crédito para modernização, abertura de futuras filiais em outras cidades e avaliação de riscos ligados ao barateamento dos equipamentos de VR domésticos.
+          </li>
+        </ul>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 6. SISTEMAS ESPECIALISTAS - SE (2,0 PONTOS)                     -->
+      <!-- =============================================================== -->
+      <section class="page-break">
+        <h2>6. Sistema SE — Sistemas Especialistas (2,0 pontos)</h2>
+        <p>
+          Os Sistemas Especialistas (SE) são programas computacionais desenvolvidos para simular o conhecimento e a capacidade de tomada de decisão de um especialista humano em uma área específica. Diferentemente dos sistemas convencionais, eles avaliam situações a partir de uma base de regras lógicas (<em>SE... ENTÃO</em>) para chegar a conclusões.
+        </p>
+        <p>
+          Sua estrutura reúne cinco componentes principais: <strong>Base de Conhecimento</strong> (armazena fatos e regras sobre o assunto), <strong>Motor de Inferência</strong> (avalia os dados e aplica as regras para chegar a conclusões), <strong>Interface com o Usuário</strong> (recebe as perguntas e respostas), <strong>Memória de Trabalho</strong> (guarda os dados informados durante a consulta) e <strong>Módulo de Explicação</strong> (justifica as conclusões geradas). Como vantagens, destacam-se a rapidez, a padronização de decisões e a redução de erros em processos específicos; como limitações, a forte dependência da qualidade e atualização da base de conhecimento, o custo de manutenção e o fato de não substituírem integralmente o julgamento humano.
+        </p>
+        <p>
+          Para atender às operações da Bros Flipper, foram desenvolvidos <strong>dois Sistemas Especialistas</strong>, implementados com fórmulas automatizadas no arquivo <strong>SE_Bros_Flipper_Base_Conhecimento.xls</strong> entregue junto a este trabalho.
+        </p>
+
+        <h3>6.1. SE 1: FlipperGuide SE — Recomendação de Experiências e Combos</h3>
+        <p>
+          <strong>Justificativa de uso:</strong> muitos visitantes chegam à Bros Flipper indecisos diante da variedade de atrações (fliperamas CRT, pinballs, estações VR, Lab Maker 3D e Grill Zone). O <em>FlipperGuide SE</em> reproduz o raciocínio de um atendente experiente: com base em quatro variáveis (Preferência Principal, Modalidade da Visita, Conforto com VR e Interesse na Grill Zone), recomenda a atividade mais adequada, evita indicar VR para quem sente enjoo (cinetose) e ajuda a aumentar o ticket médio ao combinar atrações e alimentação.
+        </p>
+
+        <div class="table-wrap avoid-break">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th style="width: 7%;">Regra</th>
+                <th style="width: 34%;">Premissa (SE)</th>
+                <th style="width: 28%;">Conclusão (ENTÃO)</th>
+                <th style="width: 31%;">Módulo de Explicação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>R1</td><td>Preferência = Nostalgia E Modalidade = Grupo E Grill Zone = Sim</td><td>Torneio Retrô Arcade/Pinball + Combo Squad Smash Burger</td><td>Une competição em grupo nos clássicos de tubo com combo compartilhável, elevando a socialização e o ticket médio.</td></tr>
+              <tr><td>R2</td><td>Preferência = Nostalgia E Modalidade = Grupo E Grill Zone = Não</td><td>Sessão Multijogador nos Fliperamas Clássicos (CRT) e Pinball</td><td>Direciona o grupo para máquinas versus (luta e corrida) e disputa de pontuação nos pinballs.</td></tr>
+              <tr><td>R3</td><td>Preferência = Nostalgia E Modalidade = Solo E Grill Zone = Sim</td><td>Passaporte Retrô Individual + Smash Burger Clássico</td><td>Oferece experiência individual nos arcades com pausa para refeição na Grill Zone.</td></tr>
+              <tr><td>R4</td><td>Preferência = Nostalgia E Modalidade = Solo E Grill Zone = Não</td><td>Desafio High-Score Individual nos Arcades Clássicos</td><td>Foca na jogabilidade retrô individual e participação no ranking mensal da casa.</td></tr>
+              <tr><td>R5</td><td>Preferência = Tecnologia E Conforto VR = Sim E Modalidade = Grupo</td><td>Arena VR Cooperativa/Competitiva (Estações Multi-VR)</td><td>Aproveita a aptidão ao VR para oferecer experiência tecnológica imersiva em equipe.</td></tr>
+              <tr><td>R6</td><td>Preferência = Tecnologia E Conforto VR = Sim E Modalidade = Solo</td><td>Experiência Imersiva VR Solo com Curadoria IA</td><td>Permite explorar títulos VR de última geração ajustados ao nível do jogador.</td></tr>
+              <tr><td>R7</td><td>Preferência = Tecnologia E Conforto VR = Não E Grill Zone = Sim</td><td>Simuladores de Tela Plana + Degustação Grill Zone</td><td>Evita desconforto visual ou enjoo causado por headsets VR, mantendo o foco em jogos modernos e gastronomia.</td></tr>
+              <tr><td>R8</td><td>Preferência = Tecnologia E Conforto VR = Não E Grill Zone = Não</td><td>Estações Modernas de Alta Performance (sem headset VR)</td><td>Entrega gráficos atuais com conforto visual para quem não se adapta ao capacete VR.</td></tr>
+              <tr><td>R9</td><td>Preferência = Criatividade E Grill Zone = Sim</td><td>Oficina Laboratório Maker 3D + Combo Coffee &amp; Smash</td><td>Combina modelagem e impressão de peças 3D com alimentação durante o tempo de impressão.</td></tr>
+              <tr><td>R10</td><td>Preferência = Criatividade E Grill Zone = Não</td><td>Sessão Guiada de Modelagem e Impressão 3D no Lab Maker</td><td>Direciona o visitante para criação e personalização de miniaturas e peças em impressão 3D.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6.2. SE 2: ArcadeDoc SE — Diagnóstico de Falhas em Equipamentos</h3>
+        <p>
+          <strong>Justificativa de uso:</strong> a operação da Bros Flipper depende tanto de eletrônica antiga (monitores CRT e placas JAMMA) quanto de equipamentos atuais (headsets VR e impressoras 3D). O <em>ArcadeDoc SE</em> registra o conhecimento do Coordenador de Manutenção em regras de triagem a partir de quatro variáveis (Equipamento, Sintoma Principal, Equipamento Liga e Superaquecimento/Cheiro de Queimado), acelerando o diagnóstico inicial, reduzindo o tempo de máquina parada nos horários de pico e priorizando a segurança elétrica.
+        </p>
+
+        <div class="table-wrap avoid-break">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th style="width: 7%;">Regra</th>
+                <th style="width: 34%;">Premissa (SE)</th>
+                <th style="width: 28%;">Conclusão / Ação (ENTÃO)</th>
+                <th style="width: 31%;">Módulo de Explicação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>R1</td><td>Superaquecimento/Cheiro = Sim (qualquer equipamento)</td><td>INTERDIÇÃO IMEDIATA: Desligar disjuntor/tomada e acionar Técnico Sênior</td><td>Prioridade de segurança: indica curto-circuito, falha no flyback ou sobrecarga térmica com risco de dano ou incêndio.</td></tr>
+              <tr><td>R2</td><td>Energia = Não E Superaquecimento = Não</td><td>Inspecionar fonte de alimentação, fusível interno, cabo de força e tomada</td><td>Ausência de sinal elétrico sem superaquecimento aponta falha na alimentação primária ou desarme de proteção.</td></tr>
+              <tr><td>R3</td><td>Equip. = Fliperama CRT E Sintoma = Sem Imagem E Energia = Sim E Superaq. = Não</td><td>Verificar placa JAMMA, chicote RGB e estágio horizontal/flyback do CRT</td><td>O equipamento recebe energia mas não exibe vídeo, quadro típico de falha no chicote RGB ou circuito do tubo.</td></tr>
+              <tr><td>R4</td><td>Equip. = Fliperama CRT E Sintoma = Falha Controle E Energia = Sim E Superaq. = Não</td><td>Testar e substituir microswitches dos botões/joystick e checar aterramento</td><td>Comandos mecânicos desgastam com o uso intenso; a substituição do microswitch restaura o funcionamento.</td></tr>
+              <tr><td>R5</td><td>Equip. = Fliperama CRT E Sintoma = Travamento E Energia = Sim E Superaq. = Não</td><td>Medir linha de 5V da fonte chaveada e limpar contatos da placa ROM/JAMMA</td><td>Quedas de tensão na linha de 5V ou oxidação nos contatos causam reinicializações em placas clássicas.</td></tr>
+              <tr><td>R6</td><td>Equip. = Headset VR E Sintoma = Sem Imagem E Energia = Sim E Superaq. = Não</td><td>Checar cabo DisplayPort/USB-C, sensor de proximidade e reiniciar driver VR</td><td>Cabos sofrem torção durante o uso; mau contato ou trava de driver bloqueiam o envio de imagem ao visor.</td></tr>
+              <tr><td>R7</td><td>Equip. = Headset VR E Sintoma = Falha Controle E Energia = Sim E Superaq. = Não</td><td>Recalibrar sensores de rastreamento, verificar bateria e eliminar reflexos</td><td>Perda de rastreamento decorre geralmente de bateria baixa ou superfícies reflexivas na área de jogo.</td></tr>
+              <tr><td>R8</td><td>Equip. = Headset VR E Sintoma = Travamento E Energia = Sim E Superaq. = Não</td><td>Limpar cache da sessão, verificar temperatura da GPU e atualizar firmware</td><td>Aplicações VR exigem alto processamento; sobrecarga de memória ou aquecimento da GPU causam travamentos.</td></tr>
+              <tr><td>R9</td><td>Equip. = Impressora 3D E Sintoma = Falha Impressão E Energia = Sim E Superaq. = Não</td><td>Desentupir bico extrusor (nozzle), nivelar mesa aquecida e revisar filamento</td><td>Falhas de camada ou descolamento resultam de mesa desnivelada, bico obstruído ou filamento úmido.</td></tr>
+              <tr><td>R10</td><td>Equip. = Impressora 3D E Sintoma = Travamento/Sem Imagem/Controle E Energia = Sim E Superaq. = Não</td><td>Reiniciar placa controladora, testar cartão SD/rede e revalidar arquivo G-code</td><td>Arquivos G-code corrompidos ou falha de leitura de mídia travam a controladora da impressora.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 7. SISTEMA ERP (COM DIAGRAMA DE INTEGRAÇÃO)                     -->
+      <!-- =============================================================== -->
+      <section class="page-break">
+        <h2>7. Sistema ERP (Enterprise Resource Planning)</h2>
+        <p>
+          O Planejamento dos Recursos Empresariais (ERP) é um sistema de gestão integrado que administra os diferentes setores da Bros Flipper em uma única plataforma apoiada por um banco de dados central. Seu papel é permitir que Vendas, Estoque, Cozinha (Grill Zone), Manutenção, Financeiro, Contabilidade e RH compartilhem dados organizados, reduzindo registros repetidos e retrabalho.
+        </p>
+        <p>
+          Na prática da Bros Flipper, quando um cliente adquire um combo de sessão VR com smash burger no caixa, o ERP registra a venda e emite o cupom fiscal, envia automaticamente o pedido para a cozinha, deduz os ingredientes do estoque, lança a receita no setor financeiro, acumula pontos no cadastro de relacionamento (CRM) e disponibiliza os valores consolidados para os relatórios gerenciais (SIG), simulações (SAD) e painéis executivos (SIE). Como desafios de implantação, a empresa considera o custo inicial da solução, o tempo de configuração, a necessidade de treinamento da equipe e a superação de eventuais resistências à mudança.
+        </p>
+
+        <!-- FIGURA 3: DIAGRAMA DE INTEGRAÇÃO DO ERP -->
+        <div class="figure-block">
+          <div class="figure-frame">
+            <svg viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+              <defs>
+                <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a5f" />
+                </marker>
+              </defs>
+              <rect width="820" height="430" fill="#ffffff" />
+
+              <!-- Nível Estratégico -->
+              <rect x="120" y="12" width="275" height="54" rx="4" fill="#f1f5f9" stroke="#1e3a5f" stroke-width="1.5" />
+              <text x="257" y="32" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">SIE — Sistemas de Informação Executiva</text>
+              <text x="257" y="49" text-anchor="middle" fill="#334155" font-size="10">Monitoramento CX (4,9) e Crescimento de Mercado</text>
+
+              <rect x="425" y="12" width="275" height="54" rx="4" fill="#f1f5f9" stroke="#1e3a5f" stroke-width="1.5" />
+              <text x="562" y="32" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">SAD — Sistema de Apoio à Decisão</text>
+              <text x="562" y="49" text-anchor="middle" fill="#334155" font-size="10">Simulação de Novos Investimentos Tecnológicos</text>
+
+              <!-- Setas SIG -> SIE/SAD -->
+              <line x1="257" y1="92" x2="257" y2="68" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arr2)" />
+              <line x1="562" y1="92" x2="562" y2="68" stroke="#1e3a5f" stroke-width="1.5" marker-end="url(#arr2)" />
+
+              <!-- Nível Gerencial (SIG) -->
+              <rect x="70" y="94" width="680" height="62" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.4" />
+              <text x="410" y="112" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">NÍVEL GERENCIAL — SISTEMAS SIG POR DEPARTAMENTO</text>
+              <rect x="84" y="120" width="154" height="28" rx="3" fill="#ffffff" stroke="#94a3b8" />
+              <text x="161" y="138" text-anchor="middle" fill="#111827" font-size="10">SIG Vendas e Marketing</text>
+              <rect x="250" y="120" width="154" height="28" rx="3" fill="#ffffff" stroke="#94a3b8" />
+              <text x="327" y="138" text-anchor="middle" fill="#111827" font-size="10">SIG Operações e Ativos</text>
+              <rect x="416" y="120" width="154" height="28" rx="3" fill="#ffffff" stroke="#94a3b8" />
+              <text x="493" y="138" text-anchor="middle" fill="#111827" font-size="10">SIG Finanças e DRE</text>
+              <rect x="582" y="120" width="154" height="28" rx="3" fill="#ffffff" stroke="#94a3b8" />
+              <text x="659" y="138" text-anchor="middle" fill="#111827" font-size="10">SIG RH e Escalas</text>
+
+              <!-- Seta ERP <-> SIG -->
+              <line x1="410" y1="184" x2="410" y2="158" stroke="#1e3a5f" stroke-width="1.8" marker-start="url(#arr2)" marker-end="url(#arr2)" />
+
+              <!-- Lateral Esquerda: Redes -->
+              <rect x="16" y="186" width="174" height="44" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+              <text x="103" y="205" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Internet (Site Público)</text>
+              <text x="103" y="220" text-anchor="middle" fill="#475569" font-size="9.5">Reservas VR, Cardápio e IA</text>
+
+              <rect x="16" y="240" width="174" height="44" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+              <text x="103" y="259" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Intranet (Equipe Interna)</text>
+              <text x="103" y="274" text-anchor="middle" fill="#475569" font-size="9.5">Escalas, Metas, POPs e OS</text>
+
+              <rect x="16" y="294" width="174" height="44" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+              <text x="103" y="313" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Extranet (Fornecedores)</text>
+              <text x="103" y="328" text-anchor="middle" fill="#475569" font-size="9.5">Pedidos ERP, NF-e e Entregas</text>
+
+              <!-- Setas Redes <-> ERP -->
+              <line x1="190" y1="208" x2="220" y2="208" stroke="#1e3a5f" stroke-width="1.4" marker-start="url(#arr2)" marker-end="url(#arr2)" />
+              <line x1="190" y1="262" x2="220" y2="262" stroke="#1e3a5f" stroke-width="1.4" marker-start="url(#arr2)" marker-end="url(#arr2)" />
+              <line x1="190" y1="316" x2="220" y2="316" stroke="#1e3a5f" stroke-width="1.4" marker-start="url(#arr2)" marker-end="url(#arr2)" />
+
+              <!-- Núcleo Central: ERP -->
+              <rect x="224" y="186" width="372" height="152" rx="5" fill="#f1f5f9" stroke="#1e3a5f" stroke-width="2" />
+              <rect x="224" y="186" width="372" height="34" rx="4" fill="#1e3a5f" />
+              <text x="410" y="207" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">SISTEMA ERP — BANCO DE DADOS CENTRAL</text>
+
+              <rect x="238" y="232" width="108" height="42" rx="3" fill="#ffffff" stroke="#64748b" />
+              <text x="292" y="250" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700">Vendas e PDV</text>
+              <text x="292" y="264" text-anchor="middle" fill="#475569" font-size="9">RFID e Comandas</text>
+
+              <rect x="356" y="232" width="108" height="42" rx="3" fill="#ffffff" stroke="#64748b" />
+              <text x="410" y="250" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700">Estoque / Compras</text>
+              <text x="410" y="264" text-anchor="middle" fill="#475569" font-size="9">Grill Zone e 3D</text>
+
+              <rect x="474" y="232" width="108" height="42" rx="3" fill="#ffffff" stroke="#64748b" />
+              <text x="528" y="250" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700">Finanças / Fiscal</text>
+              <text x="528" y="264" text-anchor="middle" fill="#475569" font-size="9">Caixa e NFC-e</text>
+
+              <rect x="238" y="284" width="108" height="42" rx="3" fill="#ffffff" stroke="#64748b" />
+              <text x="292" y="302" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700">Manutenção</text>
+              <text x="292" y="316" text-anchor="middle" fill="#475569" font-size="9">CRT, VR e 3D</text>
+
+              <rect x="356" y="284" width="108" height="42" rx="3" fill="#ffffff" stroke="#64748b" />
+              <text x="410" y="302" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700">RH e Folha</text>
+              <text x="410" y="316" text-anchor="middle" fill="#475569" font-size="9">Ponto e Escalas</text>
+
+              <rect x="474" y="284" width="108" height="42" rx="3" fill="#ffffff" stroke="#64748b" />
+              <text x="528" y="302" text-anchor="middle" fill="#1e3a5f" font-size="10" font-weight="700">Mkt e Eventos</text>
+              <text x="528" y="316" text-anchor="middle" fill="#475569" font-size="9">Torneios e Cupons</text>
+
+              <!-- Setas ERP <-> CRM / SE -->
+              <line x1="596" y1="224" x2="626" y2="224" stroke="#1e3a5f" stroke-width="1.4" marker-start="url(#arr2)" marker-end="url(#arr2)" />
+              <line x1="596" y1="300" x2="626" y2="300" stroke="#1e3a5f" stroke-width="1.4" marker-start="url(#arr2)" marker-end="url(#arr2)" />
+
+              <!-- Lateral Direita: CRM e SE -->
+              <rect x="630" y="186" width="174" height="72" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+              <text x="717" y="205" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">CRM (Bros Club)</text>
+              <text x="717" y="221" text-anchor="middle" fill="#475569" font-size="9.5">• Operacional (Fidelidade)</text>
+              <text x="717" y="234" text-anchor="middle" fill="#475569" font-size="9.5">• Analítico (Segmentação)</text>
+              <text x="717" y="247" text-anchor="middle" fill="#475569" font-size="9.5">• Colaborativo (Canais)</text>
+
+              <rect x="630" y="268" width="174" height="70" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.3" />
+              <text x="717" y="288" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Sistemas Especialistas</text>
+              <text x="717" y="305" text-anchor="middle" fill="#475569" font-size="9.5">• SE 1: FlipperGuide SE</text>
+              <text x="717" y="321" text-anchor="middle" fill="#475569" font-size="9.5">• SE 2: ArcadeDoc SE</text>
+
+              <!-- Seta SPT -> ERP -->
+              <line x1="410" y1="364" x2="410" y2="340" stroke="#1e3a5f" stroke-width="1.8" marker-end="url(#arr2)" />
+
+              <!-- Base: Nível Operacional (SPT) -->
+              <rect x="70" y="366" width="680" height="54" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.4" />
+              <text x="410" y="383" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">NÍVEL OPERACIONAL — SISTEMAS SPT POR DEPARTAMENTO</text>
+              <text x="161" y="405" text-anchor="middle" fill="#111827" font-size="10">SPT Vendas / PDV</text>
+              <text x="327" y="405" text-anchor="middle" fill="#111827" font-size="10">SPT Estoque, KDS e OS</text>
+              <text x="493" y="405" text-anchor="middle" fill="#111827" font-size="10">SPT Financeiro / Fiscal</text>
+              <text x="659" y="405" text-anchor="middle" fill="#111827" font-size="10">SPT Ponto e Folha</text>
+            </svg>
+          </div>
+          <div class="figure-caption">Figura 3 — Diagrama de integração dos Sistemas de Informação por meio do ERP na Bros Flipper.</div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 8. SISTEMAS CRM                                                 -->
+      <!-- =============================================================== -->
+      <section class="avoid-break">
+        <h2>8. Sistemas CRM (Customer Relationship Management)</h2>
+        <p>
+          A Gestão do Relacionamento com o Cliente (CRM) da Bros Flipper — chamada internamente de <strong>CRM Bros Club</strong> — combina processos e tecnologia para organizar os dados dos frequentadores, registrar históricos de consumo e contatos, identificar preferências e aumentar a fidelização. Sua estrutura abrange os três tipos de CRM:
+        </p>
+        <ul>
+          <li>
+            <strong>CRM Operacional:</strong> automatiza as rotinas de vendas, marketing e atendimento. Vincula o cadastro do cliente ao cartão RFID e ao site, administra um programa de pontos (trocáveis por créditos VR, descontos na Grill Zone ou brindes impressos em 3D) e dispara mensagens automáticas de boas-vindas, cupons de aniversário e pesquisas de satisfação após a visita.
+          </li>
+          <li>
+            <strong>CRM Analítico:</strong> analisa o histórico de compras, horários de visita e frequência para segmentar o público (retro gamers, entusiastas de VR, estudantes universitários e famílias), calcular o gasto médio por cliente, identificar clientes sem visitas recentes para campanhas de retorno e retroalimentar as recomendações do FlipperGuide SE.
+          </li>
+          <li>
+            <strong>CRM Colaborativo:</strong> compartilha o histórico do cliente entre todos os canais e setores — Recepção, Grill Zone, Lab Maker, WhatsApp e redes sociais. Dessa forma, qualquer atendente consulta rapidamente preferências, restrições alimentares ou chamados anteriores, evitando retrabalho e melhorando a comunicação entre departamentos.
+          </li>
+        </ul>
+        <p>
+          Entre os principais benefícios estão a melhoria da qualidade do atendimento, a organização das informações comerciais e o aumento da fidelização. Como pontos de atenção, a empresa considera os custos de implantação e manutenção, a necessidade de manter os cadastros atualizados, a capacitação dos funcionários e o rigor no cumprimento da Lei Geral de Proteção de Dados (LGPD) quanto à privacidade e segurança das informações.
+        </p>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 9. INTERNET X INTRANET X EXTRANET                               -->
+      <!-- =============================================================== -->
+      <section class="page-break">
+        <h2>9. Internet × Intranet × Extranet</h2>
+        <p>
+          A Bros Flipper utiliza os três tipos de ambientes em rede com base no conjunto de protocolos TCP/IP, separando o acesso conforme o público, os objetivos operacionais e os requisitos de segurança:
+        </p>
+
+        <div class="table-wrap avoid-break">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th style="width: 17%;">Aspecto</th>
+                <th style="width: 28%;">Internet</th>
+                <th style="width: 27%;">Intranet</th>
+                <th style="width: 28%;">Extranet</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Definição e Acesso</strong></td>
+                <td>Rede pública mundial de acesso aberto a qualquer pessoa com conexão.</td>
+                <td>Rede privada restrita aos colaboradores autorizados da Bros Flipper.</td>
+                <td>Extensão controlada da rede corporativa acessível apenas a parceiros externos autorizados.</td>
+              </tr>
+              <tr>
+                <td><strong>Público-Alvo</strong></td>
+                <td>Clientes atuais, visitantes em potencial, estudantes e público em geral.</td>
+                <td>Diretores, coordenadores, atendentes, técnicos de manutenção e equipe da cozinha.</td>
+                <td>Fornecedores da Grill Zone, fornecedores de peças retrô/filamentos 3D e patrocinadores.</td>
+              </tr>
+              <tr>
+                <td><strong>Uso na Bros Flipper</strong></td>
+                <td>Site oficial (<em>brosflipper.com.br</em>), reservas de VR, cardápio digital, inscrição em torneios, e-mail, redes sociais e FlipperGuide.</td>
+                <td>Portal interno com metas mensais, escalas de turno, manuais técnicos, procedimentos da cozinha (POPs), comunicados e abertura de OS.</td>
+                <td>Portal de parceiros integrado ao ERP para recebimento de pedidos de compra, envio de XML de NF-e, agenda de entregas e controle de faturas.</td>
+              </tr>
+              <tr>
+                <td><strong>Vantagens e Cuidados</strong></td>
+                <td>Proporciona alcance global e vendas online 24h, mas exige proteção contra ataques, golpes e vazamento de dados (HTTPS e gateway certificado).</td>
+                <td>Melhora a comunicação interna e a organização de documentos, porém demanda custos de manutenção e controle rigoroso de permissões.</td>
+                <td>Agiliza a reposição de estoque e a parceria comercial, mas exige autenticação multifator (MFA) e isolamento de dados por fornecedor.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>9.1. Principais telas de cada ambiente</h3>
+
+        <!-- FIGURA 4: TELA INTERNET -->
+        <div class="figure-block">
+          <div class="figure-frame">
+            <svg viewBox="0 0 820 350" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+              <rect width="820" height="350" fill="#ffffff" />
+              <!-- Barra do Navegador -->
+              <rect x="0" y="0" width="820" height="34" fill="#e2e8f0" />
+              <circle cx="18" cy="17" r="5" fill="#94a3b8" />
+              <circle cx="34" cy="17" r="5" fill="#94a3b8" />
+              <circle cx="50" cy="17" r="5" fill="#94a3b8" />
+              <rect x="70" y="7" width="560" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="82" y="21" fill="#1e293b" font-size="10.5">https://www.brosflipper.com.br</text>
+              <text x="804" y="21" text-anchor="end" fill="#475569" font-size="10" font-weight="700">INTERNET (ACESSO PÚBLICO)</text>
+
+              <!-- Cabeçalho do Site -->
+              <rect x="0" y="34" width="820" height="48" fill="#1e3a5f" />
+              <text x="26" y="63" fill="#ffffff" font-size="16" font-weight="700">BROS FLIPPER</text>
+              <text x="360" y="62" fill="#dbeafe" font-size="11">Início</text>
+              <text x="415" y="62" fill="#dbeafe" font-size="11">Arcades e VR</text>
+              <text x="505" y="62" fill="#dbeafe" font-size="11">Grill Zone</text>
+              <text x="580" y="62" fill="#dbeafe" font-size="11">Lab Maker 3D</text>
+              <text x="672" y="62" fill="#dbeafe" font-size="11">Torneios</text>
+              <rect x="730" y="45" width="72" height="24" rx="3" fill="#ffffff" />
+              <text x="766" y="61" text-anchor="middle" fill="#1e3a5f" font-size="10.5" font-weight="700">Bros Club</text>
+
+              <!-- Área Principal (Esquerda) -->
+              <text x="26" y="114" fill="#1e3a5f" font-size="10.5" font-weight="700">UNIDADE MATRIZ JUNDIAÍ — AVALIAÇÃO 4,9 NO GOOGLE E TRIPADVISOR</text>
+              <text x="26" y="140" fill="#111827" font-size="19" font-weight="700">Fliperamas Clássicos, Realidade Virtual,</text>
+              <text x="26" y="164" fill="#111827" font-size="19" font-weight="700">Lab Maker 3D e Smash Burgers</text>
+              <text x="26" y="188" fill="#475569" font-size="11.5">Reserve sua estação VR online, consulte o cardápio da Grill Zone</text>
+              <text x="26" y="204" fill="#475569" font-size="11.5">ou utilize o assistente FlipperGuide para montar seu roteiro.</text>
+
+              <rect x="26" y="220" width="152" height="30" rx="3" fill="#1e3a5f" />
+              <text x="102" y="239" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">Reservar Estação VR</text>
+
+              <rect x="188" y="220" width="156" height="30" rx="3" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4" />
+              <text x="266" y="239" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">Acessar FlipperGuide</text>
+
+              <!-- Card Reserva Online (Direita) -->
+              <rect x="490" y="98" width="304" height="156" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+              <text x="508" y="120" fill="#1e3a5f" font-size="12" font-weight="700">Agendamento Rápido Online</text>
+              <rect x="508" y="132" width="130" height="38" rx="3" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="516" y="146" fill="#64748b" font-size="9">Atração</text>
+              <text x="516" y="161" fill="#111827" font-size="10.5" font-weight="700">Arena VR Grupo (45m)</text>
+
+              <rect x="646" y="132" width="130" height="38" rx="3" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="654" y="146" fill="#64748b" font-size="9">Data e Horário</text>
+              <text x="654" y="161" fill="#111827" font-size="10.5" font-weight="700">Sábado — 20:00</text>
+
+              <rect x="508" y="178" width="268" height="26" rx="3" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="516" y="195" fill="#334155" font-size="10">Incluir Combo Squad Smash Burger (+ R$ 89,90)</text>
+
+              <rect x="508" y="212" width="268" height="28" rx="3" fill="#2b6cb0" />
+              <text x="642" y="230" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">Confirmar Reserva</text>
+
+              <!-- Cards inferiores -->
+              <rect x="26" y="272" width="244" height="62" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="38" y="292" fill="#1e3a5f" font-size="11" font-weight="700">Próximo Campeonato</text>
+              <text x="38" y="309" fill="#334155" font-size="10">Torneio Retrô Arcade e Pinball</text>
+              <text x="38" y="324" fill="#64748b" font-size="9.5">Inscrições abertas pelo site (32 vagas)</text>
+
+              <rect x="288" y="272" width="244" height="62" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="300" y="292" fill="#1e3a5f" font-size="11" font-weight="700">Cardápio Grill Zone</text>
+              <text x="300" y="309" fill="#334155" font-size="10">Smash Burgers Artesanais e Bebidas</text>
+              <text x="300" y="324" fill="#64748b" font-size="9.5">Pedido integrado ao cartão RFID</text>
+
+              <rect x="550" y="272" width="244" height="62" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="562" y="292" fill="#1e3a5f" font-size="11" font-weight="700">Laboratório Maker 3D</text>
+              <text x="562" y="309" fill="#334155" font-size="10">Oficinas de Modelagem e Impressão</text>
+              <text x="562" y="324" fill="#64748b" font-size="9.5">Agendamento de sessões guiadas</text>
+            </svg>
+          </div>
+          <div class="figure-caption">Figura 4 — Tela principal do ambiente de Internet (site público, reservas online e cardápio digital).</div>
+        </div>
+
+        <!-- FIGURA 5: TELA INTRANET -->
+        <div class="figure-block">
+          <div class="figure-frame">
+            <svg viewBox="0 0 820 350" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+              <rect width="820" height="350" fill="#ffffff" />
+              <!-- Barra do Navegador -->
+              <rect x="0" y="0" width="820" height="34" fill="#e2e8f0" />
+              <circle cx="18" cy="17" r="5" fill="#94a3b8" />
+              <circle cx="34" cy="17" r="5" fill="#94a3b8" />
+              <circle cx="50" cy="17" r="5" fill="#94a3b8" />
+              <rect x="70" y="7" width="520" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="82" y="21" fill="#1e293b" font-size="10.5">https://intranet.brosflipper.local/painel</text>
+              <text x="804" y="21" text-anchor="end" fill="#475569" font-size="10" font-weight="700">INTRANET (REDE INTERNA RESTRITA)</text>
+
+              <!-- Menu Lateral -->
+              <rect x="0" y="34" width="190" height="316" fill="#f1f5f9" stroke="#cbd5e1" />
+              <rect x="0" y="34" width="190" height="44" fill="#1e3a5f" />
+              <text x="16" y="61" fill="#ffffff" font-size="13" font-weight="700">INTRANET BROS</text>
+
+              <rect x="12" y="90" width="166" height="42" rx="3" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="22" y="108" fill="#111827" font-size="10.5" font-weight="700">Renato Dias Ramalho</text>
+              <text x="22" y="123" fill="#475569" font-size="9.5">Diretor de TI e Inovação</text>
+
+              <rect x="12" y="146" width="166" height="26" rx="3" fill="#1e3a5f" />
+              <text x="22" y="163" fill="#ffffff" font-size="10.5" font-weight="700">Painel Operacional</text>
+              <text x="22" y="192" fill="#334155" font-size="10.5">Escalas e Ponto</text>
+              <text x="22" y="218" fill="#334155" font-size="10.5">Ordens de Serviço / SE</text>
+              <text x="22" y="244" fill="#334155" font-size="10.5">Manuais e POPs</text>
+              <text x="22" y="270" fill="#334155" font-size="10.5">Comunicados Internos</text>
+              <text x="22" y="296" fill="#334155" font-size="10.5">Treinamentos RH / CX</text>
+
+              <!-- Conteúdo Principal -->
+              <text x="210" y="62" fill="#111827" font-size="15" font-weight="700">Painel Interno do Colaborador — Unidade Matriz</text>
+              <text x="210" y="79" fill="#64748b" font-size="10">Dados sincronizados com o ERP • Acesso mediante autenticação corporativa</text>
+              <rect x="650" y="48" width="150" height="28" rx="3" fill="#1e3a5f" />
+              <text x="725" y="66" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">+ Abrir Ordem de Serviço</text>
+
+              <!-- 3 KPIs -->
+              <rect x="210" y="96" width="186" height="72" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="222" y="114" fill="#475569" font-size="10">Meta Mensal (R$ 90.000,00)</text>
+              <text x="222" y="136" fill="#1e3a5f" font-size="15" font-weight="700">R$ 74.850,00</text>
+              <rect x="222" y="146" width="160" height="7" rx="3" fill="#e2e8f0" />
+              <rect x="222" y="146" width="133" height="7" rx="3" fill="#1d6f42" />
+
+              <rect x="412" y="96" width="186" height="72" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="424" y="114" fill="#475569" font-size="10">Cadastros Sistema IA</text>
+              <text x="424" y="136" fill="#1e3a5f" font-size="15" font-weight="700">842 / 1.000</text>
+              <text x="424" y="156" fill="#1d6f42" font-size="9.5">84,2% da meta trimestral</text>
+
+              <rect x="614" y="96" width="186" height="72" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="626" y="114" fill="#475569" font-size="10">Disponibilidade de Ativos</text>
+              <text x="626" y="136" fill="#1e3a5f" font-size="15" font-weight="700">23 / 24 Máquinas</text>
+              <text x="626" y="156" fill="#b45309" font-size="9.5">1 fliperama CRT em preventiva</text>
+
+              <!-- Escala do Turno -->
+              <rect x="210" y="184" width="286" height="148" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+              <rect x="210" y="184" width="286" height="28" fill="#f1f5f9" stroke="#cbd5e1" />
+              <text x="222" y="202" fill="#1e3a5f" font-size="10.5" font-weight="700">Escala do Turno — Hoje (18h às 00h)</text>
+              <text x="222" y="232" fill="#111827" font-size="10.5">Thiago Oliveira (Manutenção)</text>
+              <text x="484" y="232" text-anchor="end" fill="#1d6f42" font-size="10" font-weight="700">Em turno</text>
+              <line x1="222" y1="242" x2="484" y2="242" stroke="#e2e8f0" />
+              <text x="222" y="260" fill="#111827" font-size="10.5">Rafael Costa (Lab Maker 3D)</text>
+              <text x="484" y="260" text-anchor="end" fill="#1d6f42" font-size="10" font-weight="700">Em turno</text>
+              <line x1="222" y1="270" x2="484" y2="270" stroke="#e2e8f0" />
+              <text x="222" y="288" fill="#111827" font-size="10.5">Carlos E. Mendes (Grill Zone)</text>
+              <text x="484" y="288" text-anchor="end" fill="#1d6f42" font-size="10" font-weight="700">Em turno</text>
+              <line x1="222" y1="298" x2="484" y2="298" stroke="#e2e8f0" />
+              <text x="222" y="316" fill="#111827" font-size="10.5">Bruno Martins (CX e RH)</text>
+              <text x="484" y="316" text-anchor="end" fill="#1d6f42" font-size="10" font-weight="700">Em turno</text>
+
+              <!-- Comunicados e POPs -->
+              <rect x="512" y="184" width="288" height="148" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+              <rect x="512" y="184" width="288" height="28" fill="#f1f5f9" stroke="#cbd5e1" />
+              <text x="524" y="202" fill="#1e3a5f" font-size="10.5" font-weight="700">Comunicados e Procedimentos (POPs)</text>
+              <rect x="524" y="222" width="264" height="30" rx="3" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="532" y="236" fill="#111827" font-size="10" font-weight="700">Manutenção Pinball #02</text>
+              <text x="532" y="248" fill="#475569" font-size="9">Aplicar triagem do ArcadeDoc SE antes de abrir OS.</text>
+
+              <rect x="524" y="258" width="264" height="30" rx="3" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="532" y="272" fill="#111827" font-size="10" font-weight="700">POP — Higienização de Headsets VR</text>
+              <text x="532" y="284" fill="#475569" font-size="9">Sanitização obrigatória ao término de cada sessão.</text>
+
+              <rect x="524" y="294" width="264" height="30" rx="3" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="532" y="308" fill="#111827" font-size="10" font-weight="700">Reforço de Estoque — Evento de Sábado</text>
+              <text x="532" y="320" fill="#475569" font-size="9">Pedido extra aprovado pela Diretoria de A&amp;B.</text>
+            </svg>
+          </div>
+          <div class="figure-caption">Figura 5 — Tela principal do ambiente de Intranet (portal interno dos colaboradores).</div>
+        </div>
+
+        <!-- FIGURA 6: TELA EXTRANET -->
+        <div class="figure-block">
+          <div class="figure-frame">
+            <svg viewBox="0 0 820 345" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+              <rect width="820" height="345" fill="#ffffff" />
+              <!-- Barra do Navegador -->
+              <rect x="0" y="0" width="820" height="34" fill="#e2e8f0" />
+              <circle cx="18" cy="17" r="5" fill="#94a3b8" />
+              <circle cx="34" cy="17" r="5" fill="#94a3b8" />
+              <circle cx="50" cy="17" r="5" fill="#94a3b8" />
+              <rect x="70" y="7" width="490" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1" />
+              <text x="82" y="21" fill="#1e293b" font-size="10.5">https://parceiros.brosflipper.com.br/fornecedor</text>
+              <text x="804" y="21" text-anchor="end" fill="#475569" font-size="10" font-weight="700">EXTRANET (PARCEIROS B2B — MFA)</text>
+
+              <!-- Cabeçalho B2B -->
+              <rect x="0" y="34" width="820" height="52" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="24" y="57" fill="#1e3a5f" font-size="14" font-weight="700">PORTAL DE FORNECEDORES E PARCEIROS — BROS FLIPPER</text>
+              <text x="24" y="74" fill="#64748b" font-size="10">Integração controlada de pedidos de compra, envio de NF-e e agenda de entregas</text>
+              <text x="796" y="57" text-anchor="end" fill="#111827" font-size="11" font-weight="700">Distribuidora Burger &amp; Co. Ltda</text>
+              <text x="796" y="73" text-anchor="end" fill="#475569" font-size="10">Fornecedor Homologado (Insumos A&amp;B)</text>
+
+              <!-- 4 Cards Resumo -->
+              <rect x="24" y="102" width="182" height="56" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="36" y="120" fill="#64748b" font-size="9.5">Pedidos Pendentes (ERP)</text>
+              <text x="36" y="144" fill="#1e3a5f" font-size="16" font-weight="700">02 pedidos</text>
+
+              <rect x="220" y="102" width="182" height="56" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="232" y="120" fill="#64748b" font-size="9.5">Próxima Entrega Agendada</text>
+              <text x="232" y="144" fill="#1e3a5f" font-size="14" font-weight="700">Amanhã — 09:30</text>
+
+              <rect x="416" y="102" width="182" height="56" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="428" y="120" fill="#64748b" font-size="9.5">NF-e Validadas no Mês</text>
+              <text x="428" y="144" fill="#1d6f42" font-size="16" font-weight="700">06 notas</text>
+
+              <rect x="612" y="102" width="184" height="56" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="624" y="120" fill="#64748b" font-size="9.5">Faturas a Receber</text>
+              <text x="624" y="144" fill="#111827" font-size="15" font-weight="700">R$ 8.420,00</text>
+
+              <!-- Tabela de Pedidos -->
+              <rect x="24" y="174" width="772" height="134" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+              <rect x="24" y="174" width="772" height="32" fill="#1e3a5f" />
+              <text x="36" y="194" fill="#ffffff" font-size="11" font-weight="700">Pedidos de Compra Emitidos pelo ERP</text>
+              <rect x="668" y="180" width="118" height="20" rx="3" fill="#ffffff" />
+              <text x="727" y="194" text-anchor="middle" fill="#1e3a5f" font-size="9.5" font-weight="700">Enviar XML de NF-e</text>
+
+              <!-- Cabeçalho Colunas -->
+              <rect x="24" y="206" width="772" height="22" fill="#f1f5f9" />
+              <text x="36" y="220" fill="#334155" font-size="9.5" font-weight="700">Nº PEDIDO</text>
+              <text x="135" y="220" fill="#334155" font-size="9.5" font-weight="700">DESCRIÇÃO DOS ITENS</text>
+              <text x="455" y="220" fill="#334155" font-size="9.5" font-weight="700">ORIGEM ERP</text>
+              <text x="595" y="220" fill="#334155" font-size="9.5" font-weight="700">VALOR</text>
+              <text x="688" y="220" fill="#334155" font-size="9.5" font-weight="700">STATUS</text>
+
+              <!-- Linha 1 -->
+              <text x="36" y="246" fill="#1e3a5f" font-size="10" font-weight="700">PC-2026-104</text>
+              <text x="135" y="246" fill="#111827" font-size="10">Blend Smash Angus 100g (300 un) + Pão Brioche</text>
+              <text x="455" y="246" fill="#475569" font-size="10">Estoque Mínimo A&amp;B</text>
+              <text x="595" y="246" fill="#111827" font-size="10" font-weight="700">R$ 3.890,00</text>
+              <text x="688" y="246" fill="#b45309" font-size="10" font-weight="700">Aguardando NF-e</text>
+              <line x1="24" y1="256" x2="796" y2="256" stroke="#e2e8f0" />
+
+              <!-- Linha 2 -->
+              <text x="36" y="274" fill="#1e3a5f" font-size="10" font-weight="700">PC-2026-105</text>
+              <text x="135" y="274" fill="#111827" font-size="10">Queijo Cheddar Fatiado + Embalagens Térmicas</text>
+              <text x="455" y="274" fill="#475569" font-size="10">Demanda Evento</text>
+              <text x="595" y="274" fill="#111827" font-size="10" font-weight="700">R$ 1.450,00</text>
+              <text x="688" y="274" fill="#2b6cb0" font-size="10" font-weight="700">Confirmado</text>
+              <line x1="24" y1="284" x2="796" y2="284" stroke="#e2e8f0" />
+
+              <!-- Linha 3 -->
+              <text x="36" y="301" fill="#1e3a5f" font-size="10" font-weight="700">PC-2026-098</text>
+              <text x="135" y="301" fill="#111827" font-size="10">Lote Semanal de Bebidas e Insumos Milkshake</text>
+              <text x="455" y="301" fill="#475569" font-size="10">Reposição Programada</text>
+              <text x="595" y="301" fill="#111827" font-size="10" font-weight="700">R$ 3.080,00</text>
+              <text x="688" y="301" fill="#1d6f42" font-size="10" font-weight="700">Entregue</text>
+
+              <!-- Rodapé segurança -->
+              <text x="24" y="330" fill="#64748b" font-size="9.5">Segurança: conexão TLS 1.3 com autenticação multifator (MFA). Cada parceiro visualiza apenas pedidos vinculados ao próprio CNPJ.</text>
+            </svg>
+          </div>
+          <div class="figure-caption">Figura 6 — Tela principal do ambiente de Extranet (portal B2B de fornecedores e parceiros).</div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- 10. CONSIDERAÇÕES FINAIS                                        -->
+      <!-- =============================================================== -->
+      <section class="avoid-break">
+        <h2>10. Considerações Finais</h2>
+        <p>
+          O mapeamento completo dos Sistemas de Informação da Bros Flipper evidencia a importância de conectar os níveis operacional, gerencial e estratégico por meio de ferramentas adequadas a cada departamento. A integração entre SPTs, SIGs, SAD, SIEs, Sistemas Especialistas, ERP, CRM e os ambientes de Internet, Intranet e Extranet oferece suporte concreto para que a empresa controle seus custos, mantenha a disponibilidade de seus equipamentos e alcance as metas de faturamento e satisfação dos clientes.
+        </p>
+
+        <footer class="doc-footer">
+          <span>Projeto de Sistemas de Informação (P2) — Bros Flipper</span>
+          <span>Renato Dias Ramalho e Nicolas Lopes Alcantara — FATEC Jundiaí</span>
+        </footer>
+      </section>
+
+    </article>
+  </div>
+
+  <script>
+    function showStatus(msg) {
+      const el = document.getElementById('status-msg');
+      if (!msg) {
+        el.style.display = 'none';
+        el.textContent = '';
+      } else {
+        el.style.display = 'block';
+        el.textContent = msg;
+      }
+    }
+
+    function handleFacadeUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('facade-img');
+        img.src = e.target.result;
+        document.getElementById('facade-section').style.display = 'block';
+        showStatus('Foto da fachada inserida na Introdução. Agora você já pode baixar o PDF ou o Word.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Converte um elemento SVG em PNG base64 em alta resolução (funciona no Safari/iOS, Chrome e Word)
+    function svgToPngDataUrl(svgElement) {
+      return new Promise((resolve) => {
+        const vb = svgElement.getAttribute('viewBox');
+        let width = 820;
+        let height = 320;
+        if (vb) {
+          const parts = vb.trim().split(/\s+/).map(Number);
+          if (parts.length === 4) {
+            width = parts[2];
+            height = parts[3];
+          }
+        }
+        const scale = 2;
+        const cloned = svgElement.cloneNode(true);
+        cloned.setAttribute('width', width);
+        cloned.setAttribute('height', height);
+
+        const xml = new XMLSerializer().serializeToString(cloned);
+        const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          resolve({ dataUrl: canvas.toDataURL('image/png'), width, height });
+        };
+
+        img.onerror = function() {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        };
+
+        img.src = url;
+      });
+    }
+
+    // Clona o documento convertendo SVGs em <img> PNG para exportação limpa em PDF e Word
+    async function buildCleanExportNode() {
+      const source = document.getElementById('document-content');
+      const clone = source.cloneNode(true);
+      const origSvgs = source.querySelectorAll('svg');
+      const cloneSvgs = clone.querySelectorAll('svg');
+
+      for (let i = 0; i < origSvgs.length; i++) {
+        const res = await svgToPngDataUrl(origSvgs[i]);
+        if (res && cloneSvgs[i]) {
+          const img = document.createElement('img');
+          img.src = res.dataUrl;
+          img.style.width = '100%';
+          img.style.height = 'auto';
+          img.style.display = 'block';
+          img.setAttribute('width', '640');
+          cloneSvgs[i].parentNode.replaceChild(img, cloneSvgs[i]);
+        }
+      }
+      return clone;
+    }
+
+    // Download direto de PDF real (não depende de window.print)
+    async function downloadPDF() {
+      const btn = document.getElementById('btn-pdf');
+      btn.disabled = true;
+      showStatus('Gerando arquivo PDF em formato A4... aguarde alguns segundos.');
+
+      try {
+        if (typeof html2pdf === 'undefined') {
+          throw new Error('Biblioteca PDF não carregada');
+        }
+
+        const exportClone = await buildCleanExportNode();
+
+        // Container temporário fora da tela com largura fixa A4 (evita quebras no celular)
+        const holder = document.createElement('div');
+        holder.style.position = 'fixed';
+        holder.style.left = '-10000px';
+        holder.style.top = '0';
+        holder.style.width = '794px';
+        holder.style.background = '#ffffff';
+        exportClone.style.maxWidth = '794px';
+        exportClone.style.width = '794px';
+        exportClone.style.margin = '0';
+        exportClone.style.padding = '20px 28px';
+        exportClone.style.border = 'none';
+        exportClone.style.boxShadow = 'none';
+
+        // Remove scroll horizontal de tabelas na versão A4
+        exportClone.querySelectorAll('table.academic-table').forEach(t => {
+          t.style.minWidth = '0';
+          t.style.width = '100%';
+        });
+
+        holder.appendChild(exportClone);
+        document.body.appendChild(holder);
+
+        const opt = {
+          margin: [10, 10, 12, 10],
+          filename: 'P2_Projeto_Sistemas_Informacao_Bros_Flipper.pdf',
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            windowWidth: 794
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'] }
+        };
+
+        await html2pdf().set(opt).from(exportClone).save();
+        document.body.removeChild(holder);
+        showStatus('PDF gerado com sucesso! Verifique a pasta de Downloads do seu aparelho.');
+      } catch (err) {
+        showStatus('Não foi possível baixar o PDF automaticamente neste navegador. Use o botão "Baixar Word (.doc)" ao lado, que funciona em qualquer dispositivo.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Download direto de arquivo Word (.doc) com imagens embutidas (sem depender de internet)
+    async function downloadWord() {
+      const btn = document.getElementById('btn-doc');
+      btn.disabled = true;
+      showStatus('Gerando arquivo Word (.doc) formatado...');
+
+      try {
+        const exportClone = await buildCleanExportNode();
+
+        // Remove seção da fachada se o usuário não anexou foto
+        const facadeSec = exportClone.querySelector('#facade-section');
+        if (facadeSec && facadeSec.style.display === 'none') {
+          facadeSec.remove();
+        }
+
+        const wordHtml = `
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8" />
+  <title>P2 - Projeto de Sistemas de Informação - Bros Flipper</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #111827; line-height: 1.5; }
+    .doc-header { text-align: center; border-bottom: 2px solid #1e3a5f; padding-bottom: 12px; margin-bottom: 18px; }
+    .doc-institution { font-size: 10pt; font-weight: bold; text-transform: uppercase; color: #374151; }
+    .doc-course { font-size: 10pt; color: #4b5563; margin-bottom: 8px; }
+    .doc-title { font-size: 16pt; font-weight: bold; color: #111827; margin: 6px 0; }
+    .doc-subtitle { font-size: 13pt; font-weight: bold; color: #1e3a5f; margin-bottom: 10px; }
+    .doc-meta { font-size: 10.5pt; color: #374151; }
+    h2 { font-size: 13pt; font-weight: bold; color: #1e3a5f; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin-top: 20px; }
+    h3 { font-size: 11.5pt; font-weight: bold; color: #1f2937; margin-top: 14px; }
+    p, li { text-align: justify; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 10px 0; }
+    th { background: #1e3a5f; color: #ffffff; padding: 6px; border: 1px solid #1e3a5f; text-align: left; }
+    td { padding: 6px; border: 1px solid #cbd5e1; vertical-align: top; }
+    .figure-frame { border: 1px solid #cbd5e1; padding: 6px; text-align: center; }
+    .figure-caption { font-size: 9.5pt; color: #4b5563; text-align: center; margin-top: 4px; margin-bottom: 12px; }
+    .doc-footer { margin-top: 20px; border-top: 1px solid #cbd5e1; padding-top: 8px; font-size: 9.5pt; color: #6b7280; }
+  </style>
+</head>
+<body>
+${exportClone.innerHTML}
+</body>
+</html>`;
+
+        const blob = new Blob(['\uFEFF', wordHtml], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'P2_Projeto_Sistemas_Informacao_Bros_Flipper.doc';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showStatus('Arquivo Word (.doc) baixado! Você pode entregar direto ou abrir no Word/Google Docs para salvar como .docx ou .pdf.');
+      } catch (err) {
+        showStatus('Erro ao gerar o arquivo Word. Tente novamente.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Exportador da Planilha Excel (.xls) dos Sistemas Especialistas
+    function xmlEscape(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function cell(val, styleId = 'Default', formula = null) {
+      const fAttr = formula ? ` ss:Formula="${xmlEscape(formula)}"` : '';
+      return `<Cell ss:StyleID="${styleId}"${fAttr}><Data ss:Type="String">${xmlEscape(val)}</Data></Cell>`;
+    }
+
+    function downloadExcelSE() {
+      const se1Rules = [
+        ['R1', 'Preferência=Nostalgia E Modalidade=Grupo E Grill=Sim', 'Torneio Retrô Arcade/Pinball + Combo Squad Smash Burger', 'Une competição em grupo nos clássicos de tubo com combo compartilhável, elevando a socialização e o ticket médio.', '=IF(AND(R4C2="Nostalgia",R5C2="Grupo",R7C2="Sim"),"ATIVADA","-")'],
+        ['R2', 'Preferência=Nostalgia E Modalidade=Grupo E Grill=Não', 'Sessão Multijogador nos Fliperamas Clássicos (CRT) e Pinball', 'Direciona o grupo para máquinas versus (luta e corrida) e disputa de pontuação nos pinballs.', '=IF(AND(R4C2="Nostalgia",R5C2="Grupo",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R3', 'Preferência=Nostalgia E Modalidade=Solo E Grill=Sim', 'Passaporte Retrô Individual + Smash Burger Clássico', 'Oferece experiência individual nos arcades com pausa para refeição na Grill Zone.', '=IF(AND(R4C2="Nostalgia",R5C2="Solo",R7C2="Sim"),"ATIVADA","-")'],
+        ['R4', 'Preferência=Nostalgia E Modalidade=Solo E Grill=Não', 'Desafio High-Score Individual nos Arcades Clássicos', 'Foca na jogabilidade retrô individual e participação no ranking mensal da casa.', '=IF(AND(R4C2="Nostalgia",R5C2="Solo",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R5', 'Preferência=Tecnologia E Conforto VR=Sim E Modalidade=Grupo', 'Arena VR Cooperativa/Competitiva (Estações Multi-VR)', 'Aproveita a aptidão ao VR para oferecer experiência tecnológica imersiva em equipe.', '=IF(AND(R4C2="Tecnologia",R6C2="Sim",R5C2="Grupo"),"ATIVADA","-")'],
+        ['R6', 'Preferência=Tecnologia E Conforto VR=Sim E Modalidade=Solo', 'Experiência Imersiva VR Solo com Curadoria IA', 'Permite explorar títulos VR de última geração ajustados ao nível do jogador.', '=IF(AND(R4C2="Tecnologia",R6C2="Sim",R5C2="Solo"),"ATIVADA","-")'],
+        ['R7', 'Preferência=Tecnologia E Conforto VR=Não E Grill=Sim', 'Simuladores de Tela Plana + Degustação Grill Zone', 'Evita desconforto visual ou enjoo causado por headsets VR, mantendo o foco em jogos modernos e gastronomia.', '=IF(AND(R4C2="Tecnologia",OR(R6C2="Nao",R6C2="Não"),R7C2="Sim"),"ATIVADA","-")'],
+        ['R8', 'Preferência=Tecnologia E Conforto VR=Não E Grill=Não', 'Estações Modernas de Alta Performance (sem headset VR)', 'Entrega gráficos atuais com conforto visual para quem não se adapta ao capacete VR.', '=IF(AND(R4C2="Tecnologia",OR(R6C2="Nao",R6C2="Não"),OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R9', 'Preferência=Criatividade E Grill=Sim', 'Oficina Laboratório Maker 3D + Combo Coffee & Smash', 'Combina modelagem e impressão de peças 3D com alimentação durante o tempo de impressão.', '=IF(AND(R4C2="Criatividade",R7C2="Sim"),"ATIVADA","-")'],
+        ['R10', 'Preferência=Criatividade E Grill=Não', 'Sessão Guiada de Modelagem e Impressão 3D no Lab Maker', 'Direciona o visitante para criação e personalização de miniaturas e peças em impressão 3D.', '=IF(AND(R4C2="Criatividade",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")']
+      ];
+
+      const se2Rules = [
+        ['R1', 'Superaquecimento/Cheiro = Sim (qualquer equipamento)', 'INTERDIÇÃO IMEDIATA: Desligar disjuntor/tomada e acionar Técnico Sênior', 'Prioridade de segurança: indica curto-circuito, falha no flyback ou sobrecarga térmica.', '=IF(R7C2="Sim","ATIVADA","-")'],
+        ['R2', 'Energia = Não E Superaquecimento = Não', 'Inspecionar fonte de alimentação, fusível interno, cabo de força e tomada', 'Ausência de sinal elétrico sem superaquecimento aponta falha na alimentação primária ou desarme de proteção.', '=IF(AND(OR(R6C2="Nao",R6C2="Não"),OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R3', 'Equipamento=Fliperama CRT E Sintoma=Sem Imagem E Energia=Sim E Superaq=Não', 'Verificar placa JAMMA, chicote RGB e estágio horizontal/flyback do CRT', 'O equipamento recebe energia mas não exibe vídeo, quadro típico de falha no chicote RGB ou circuito do tubo.', '=IF(AND(R4C2="Fliperama CRT",R5C2="Sem Imagem",R6C2="Sim",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R4', 'Equipamento=Fliperama CRT E Sintoma=Falha Controle E Energia=Sim E Superaq=Não', 'Testar e substituir microswitches dos botões/joystick e checar aterramento', 'Comandos mecânicos desgastam com o uso intenso; a substituição do microswitch restaura o funcionamento.', '=IF(AND(R4C2="Fliperama CRT",R5C2="Falha Controle",R6C2="Sim",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R5', 'Equipamento=Fliperama CRT E Sintoma=Travamento E Energia=Sim E Superaq=Não', 'Medir linha de 5V da fonte chaveada e limpar contatos da placa ROM/JAMMA', 'Quedas de tensão na linha de 5V ou oxidação nos contatos causam reinicializações em placas clássicas.', '=IF(AND(R4C2="Fliperama CRT",R5C2="Travamento",R6C2="Sim",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R6', 'Equipamento=Headset VR E Sintoma=Sem Imagem E Energia=Sim E Superaq=Não', 'Checar cabo DisplayPort/USB-C, sensor de proximidade e reiniciar driver VR', 'Cabos sofrem torção durante o uso; mau contato ou trava de driver bloqueiam o envio de imagem ao visor.', '=IF(AND(R4C2="Headset VR",R5C2="Sem Imagem",R6C2="Sim",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R7', 'Equipamento=Headset VR E Sintoma=Falha Controle E Energia=Sim E Superaq=Não', 'Recalibrar sensores de rastreamento, verificar bateria e eliminar reflexos', 'Perda de rastreamento decorre geralmente de bateria baixa ou superfícies reflexivas na área de jogo.', '=IF(AND(R4C2="Headset VR",R5C2="Falha Controle",R6C2="Sim",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R8', 'Equipamento=Headset VR E Sintoma=Travamento E Energia=Sim E Superaq=Não', 'Limpar cache da sessão, verificar temperatura da GPU e atualizar firmware', 'Aplicações VR exigem alto processamento; sobrecarga de memória ou aquecimento da GPU causam travamentos.', '=IF(AND(R4C2="Headset VR",R5C2="Travamento",R6C2="Sim",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R9', 'Equipamento=Impressora 3D E Sintoma=Falha Impressão E Energia=Sim E Superaq=Não', 'Desentupir bico extrusor (nozzle), nivelar mesa aquecida e revisar filamento', 'Falhas de camada ou descolamento resultam de mesa desnivelada, bico obstruído ou filamento úmido.', '=IF(AND(R4C2="Impressora 3D",OR(R5C2="Falha Impressao",R5C2="Falha Impressão"),R6C2="Sim",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")'],
+        ['R10', 'Equipamento=Impressora 3D E Sintoma=(Travamento/Sem Imagem/Falha Controle) E Energia=Sim E Superaq=Não', 'Reiniciar placa controladora, testar cartão SD/rede e revalidar arquivo G-code', 'Arquivos G-code corrompidos ou falha de leitura de mídia travam a controladora da impressora.', '=IF(AND(R4C2="Impressora 3D",OR(R5C2="Travamento",R5C2="Sem Imagem",R5C2="Falha Controle"),R6C2="Sim",OR(R7C2="Nao",R7C2="Não")),"ATIVADA","-")']
+      ];
+
+      function buildSheet(sheetName, title, inputs, rules) {
+        const inputRows = inputs.map(r =>
+          `<Row>${cell(r[0], 'Label')}${cell(r[1], 'Input')}${cell(r[2], 'Hint')}</Row>`
+        ).join('');
+
+        const ruleRows = rules.map(r =>
+          `<Row>${cell(r[0], 'RuleId')}${cell(r[1], 'CellWrap')}${cell(r[2], 'CellWrap')}${cell(r[3], 'CellWrap')}${cell('-', 'Status', r[4])}</Row>`
+        ).join('');
+
+        return `
+  <Worksheet ss:Name="${sheetName}">
+    <Table>
+      <Column ss:Width="215"/>
+      <Column ss:Width="260"/>
+      <Column ss:Width="310"/>
+      <Column ss:Width="340"/>
+      <Column ss:Width="95"/>
+      <Row ss:Height="24"><Cell ss:MergeAcross="4" ss:StyleID="Title"><Data ss:Type="String">${xmlEscape(title)}</Data></Cell></Row>
+      <Row><Cell ss:MergeAcross="4" ss:StyleID="SubTitle"><Data ss:Type="String">Altere os valores nas células amarelas (Coluna B) utilizando as opções válidas da Coluna C. O Motor de Inferência atualiza automaticamente.</Data></Cell></Row>
+      <Row ss:Height="20">${cell('Variável / Pergunta (Interface)', 'Header')}${cell('Resposta (Memória de Trabalho)', 'Header')}${cell('Opções Válidas', 'Header')}</Row>
+      ${inputRows}
+      <Row/>
+      <Row ss:Height="22"><Cell ss:MergeAcross="4" ss:StyleID="Section"><Data ss:Type="String">MOTOR DE INFERÊNCIA E MÓDULO DE EXPLICAÇÃO (SAÍDA AUTOMÁTICA)</Data></Cell></Row>
+      <Row>${cell('Regra Disparada:', 'Label')}<Cell ss:MergeAcross="3" ss:StyleID="Result" ss:Formula="=IF(ISNA(MATCH(&quot;ATIVADA&quot;,R15C5:R24C5,0)),&quot;Nenhuma regra ativada&quot;,INDEX(R15C1:R24C1,MATCH(&quot;ATIVADA&quot;,R15C5:R24C5,0)))"><Data ss:Type="String"></Data></Cell></Row>
+      <Row ss:Height="24">${cell('Conclusão / Recomendação:', 'Label')}<Cell ss:MergeAcross="3" ss:StyleID="ResultStrong" ss:Formula="=IF(ISNA(MATCH(&quot;ATIVADA&quot;,R15C5:R24C5,0)),&quot;Verifique as opções válidas na coluna C&quot;,INDEX(R15C3:R24C3,MATCH(&quot;ATIVADA&quot;,R15C5:R24C5,0)))"><Data ss:Type="String"></Data></Cell></Row>
+      <Row ss:Height="34">${cell('Módulo de Explicação:', 'Label')}<Cell ss:MergeAcross="3" ss:StyleID="Result" ss:Formula="=IF(ISNA(MATCH(&quot;ATIVADA&quot;,R15C5:R24C5,0)),&quot;Combinação fora das regras cadastradas.&quot;,INDEX(R15C4:R24C4,MATCH(&quot;ATIVADA&quot;,R15C5:R24C5,0)))"><Data ss:Type="String"></Data></Cell></Row>
+      <Row/>
+      <Row ss:Height="22">${cell('Regra', 'Header')}${cell('Premissa (SE)', 'Header')}${cell('Conclusão (ENTÃO)', 'Header')}${cell('Justificativa (Módulo de Explicação)', 'Header')}${cell('Motor', 'Header')}</Row>
+      ${ruleRows}
+    </Table>
+  </Worksheet>`;
+      }
+
+      const xml = `\uFEFF<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="Calibri" ss:Size="10"/></Style>
+  <Style ss:ID="Title"><Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1E3A5F" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
+  <Style ss:ID="SubTitle"><Font ss:FontName="Calibri" ss:Size="9" ss:Italic="1" ss:Color="#334155"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1E3A5F" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
+  <Style ss:ID="Section"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#334155" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>
+  <Style ss:ID="Label"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/><Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Input"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/><Interior ss:Color="#FEF08A" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="Hint"><Font ss:FontName="Calibri" ss:Size="9" ss:Color="#475569"/></Style>
+  <Style ss:ID="Result"><Font ss:FontName="Calibri" ss:Size="10" ss:Color="#0F172A"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><Alignment ss:WrapText="1" ss:Vertical="Center"/></Style>
+  <Style ss:ID="ResultStrong"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#1E3A5F"/><Interior ss:Color="#DBEAFE" ss:Pattern="Solid"/><Alignment ss:WrapText="1" ss:Vertical="Center"/></Style>
+  <Style ss:ID="RuleId"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+  <Style ss:ID="CellWrap"><Alignment ss:WrapText="1" ss:Vertical="Center"/></Style>
+  <Style ss:ID="Status"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#1E3A5F"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+ </Styles>
+ ${buildSheet(
+   'SE1_FlipperGuide',
+   'BROS FLIPPER — SISTEMA ESPECIALISTA 1: FLIPPERGUIDE SE (RECOMENDAÇÃO DE EXPERIÊNCIAS)',
+   [
+     ['1. Preferência Principal', 'Nostalgia', 'Nostalgia | Tecnologia | Criatividade'],
+     ['2. Modalidade da Visita', 'Grupo', 'Solo | Grupo'],
+     ['3. Conforto com VR (sem enjoo)', 'Sim', 'Sim | Não'],
+     ['4. Interesse na Grill Zone', 'Sim', 'Sim | Não']
+   ],
+   se1Rules
+ )}
+ ${buildSheet(
+   'SE2_ArcadeDoc',
+   'BROS FLIPPER — SISTEMA ESPECIALISTA 2: ARCADEDOC SE (DIAGNÓSTICO TÉCNICO)',
+   [
+     ['1. Equipamento', 'Fliperama CRT', 'Fliperama CRT | Headset VR | Impressora 3D'],
+     ['2. Sintoma Principal', 'Sem Imagem', 'Sem Imagem | Falha Controle | Travamento | Falha Impressão'],
+     ['3. Equipamento Liga (Energia)', 'Sim', 'Sim | Não'],
+     ['4. Cheiro de Queimado / Superaquecimento', 'Não', 'Sim | Não']
+   ],
+   se2Rules
+ )}
+</Workbook>`;
+
+      const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SE_Bros_Flipper_Base_Conhecimento.xls';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStatus('Planilha SE_Bros_Flipper_Base_Conhecimento.xls baixada com sucesso.');
+    }
+  </script>
+</body>
+</html>
